@@ -1,1 +1,145 @@
-<p>paciente-lista works!</p>
+<div class="page">
+  <div class="page-heading">
+    <div>
+      <h1>Pacientes</h1>
+      <p>Consulte e gerencie os pacientes cadastrados.</p>
+    </div>
+    <a class="primary-btn" routerLink="/pacientes/novo">
+      <app-icone nome="plus" />
+      Novo paciente
+    </a>
+  </div>
+
+  <section class="panel list-panel">
+    <div class="toolbar">
+      <div class="search-box">
+        <app-icone nome="search" />
+        <input
+          aria-label="Pesquisar paciente"
+          placeholder="Pesquisar por nome ou CPF..."
+          [value]="busca()"
+          (input)="atualizarBusca($event)"
+        />
+        @if (busca()) {
+          <button type="button" aria-label="Limpar busca" (click)="busca.set('')">
+            <app-icone nome="x" [tamanho]="15" />
+          </button>
+        }
+      </div>
+      <span class="result-count">
+        {{ filtrados().length }}
+        {{ filtrados().length === 1 ? 'paciente encontrado' : 'pacientes encontrados' }}
+      </span>
+    </div>
+
+    @if (carregando()) {
+      <p class="loading-state">Carregando pacientes...</p>
+    } @else if (erro()) {
+      <div class="empty-state">
+        <strong>Algo deu errado</strong>
+        <p>{{ erro() }}</p>
+      </div>
+    } @else if (filtrados().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icone nome="search" [tamanho]="22" /></div>
+        <strong>Nenhum resultado encontrado</strong>
+        <p>Tente buscar por outro nome ou CPF.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>CPF</th>
+              <th>Telefone</th>
+              <th>E-mail</th>
+              <th class="actions-th">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (paciente of filtrados(); track paciente.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <span class="mini-avatar">{{ paciente.nome | iniciais }}</span>
+                    <b>{{ paciente.nome }}</b>
+                  </div>
+                </td>
+                <td>{{ paciente.cpf | cpf }}</td>
+                <td>{{ paciente.telefone }}</td>
+                <td>{{ paciente.email }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      title="Visualizar detalhes"
+                      (click)="selecionado.set(paciente)"
+                    >
+                      <app-icone nome="eye" [tamanho]="17" />
+                    </button>
+                    <a title="Editar cadastro" [routerLink]="['/pacientes', paciente.id, 'editar']">
+                      <app-icone nome="edit" [tamanho]="17" />
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="panel-foot">
+      Exibindo {{ filtrados().length }} de {{ pacientes().length }} pacientes
+    </div>
+  </section>
+</div>
+
+<!-- Painel de detalhes: só aparece quando um paciente foi selecionado -->
+@if (selecionado(); as paciente) {
+  <app-painel-lateral
+    titulo="Detalhes do paciente"
+    subtitulo="Informações do cadastro selecionado."
+    (fechar)="selecionado.set(null)"
+  >
+    <div class="details-body">
+      <div class="profile-hero">
+        <span>{{ paciente.nome | iniciais }}</span>
+        <div>
+          <h3>{{ paciente.nome }}</h3>
+          <app-status-badge texto="Ativo" />
+        </div>
+      </div>
+      <dl class="detail-list">
+        <div>
+          <dt>CPF</dt>
+          <dd>{{ paciente.cpf | cpf }}</dd>
+        </div>
+        <div>
+          <dt>Data de nascimento</dt>
+          <dd>{{ paciente.dataNascimento | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt><app-icone nome="phone" [tamanho]="15" /> Telefone</dt>
+          <dd>{{ paciente.telefone }}</dd>
+        </div>
+        <div>
+          <dt><app-icone nome="mail" [tamanho]="15" /> E-mail</dt>
+          <dd>{{ paciente.email }}</dd>
+        </div>
+        <div>
+          <dt><app-icone nome="pin" [tamanho]="15" /> Endereço</dt>
+          <dd>{{ paciente.endereco }}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="drawer-actions">
+      <button class="secondary-btn" type="button" (click)="selecionado.set(null)">Fechar</button>
+      <a class="primary-btn" [routerLink]="['/pacientes', paciente.id, 'editar']">
+        <app-icone nome="edit" />
+        Editar cadastro
+      </a>
+    </div>
+  </app-painel-lateral>
+}
