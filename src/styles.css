@@ -1,5 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 
+*,
 ::before,
 ::after {
   box-sizing: border-box;
@@ -7,6 +8,7 @@
   padding: 0;
   border: 0 solid;
 }
+
 body {
   line-height: 1.5;
 }
@@ -50,10 +52,10 @@ textarea::placeholder {
   font-family: 'DM Sans', system-ui, sans-serif;
   color: #172033;
   background: #f5f7fb;
-  --blue: #1769e0;
-  --blue-dark: #1054b8;
-  --navy: #12223c;
-  --muted: #68758a;
+  --blue: #1E5BB8;
+  --blue-dark: #0B2D5B;
+  --navy: #00C2A8;
+  --muted: hsl(217, 14%, 47%);
   --line: #e5eaf1;
   --surface: #ffffff;
 }
@@ -104,7 +106,7 @@ textarea {
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 7px 16px #1769e033;
+  box-shadow: 0 7px 16px #1E5BB833;
 }
 .brand-mark span {
   font-size: 27px;
@@ -115,7 +117,7 @@ textarea {
   display: block;
   font-size: 17px;
   letter-spacing: -0.35px;
-  color: #12223c;
+  color: #225875;
 }
 .brand small {
   color: #7d899a;
@@ -347,7 +349,7 @@ main {
 .primary-btn {
   color: white;
   background: var(--blue);
-  box-shadow: 0 5px 12px #1769e024;
+  box-shadow: 0 5px 12px #1E5BB824;
 }
 .primary-btn:hover {
   background: var(--blue-dark);
@@ -430,9 +432,9 @@ main {
   background: #e9f8f0;
   color: #188659;
 }
-.stat-icon.amber {
+.stat-icon.orange {
   background: #fff5df;
-  color: #c97a14;
+  color: #c98114;
 }
 .stat-card > span {
   font-size: 11px;

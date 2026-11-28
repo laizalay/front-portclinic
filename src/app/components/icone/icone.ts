@@ -35,9 +35,11 @@ import { Component, input } from '@angular/core';
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
         }
         @case ('doctor') {
-          <path d="M12 22a8 8 0 0 0 8-8V5a2 2 0 0 0-2-2h-3" />
-          <path d="M5 3H3v6a5 5 0 0 0 10 0V3h-2" />
-          <circle cx="18" cy="13" r="2" />
+          <path d="M11 2v2"/>
+          <path d="M5 2v2"/>
+          <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/>
+          <path d="M8 15a6 6 0 0 0 12 0v-3"/>
+          <circle cx="20" cy="10" r="2"/>
         }
         @case ('calendar') {
           <rect x="3" y="5" width="18" height="16" rx="2" />
