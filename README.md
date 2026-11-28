@@ -1,59 +1,85 @@
-# FrontPortclinic
+# PortClinic (Front-end no Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Sistema de gestão de atendimento de uma clínica, feito no Projeto Final da Residência Porto Digital / SENAC.
+Permite cadastrar pacientes e profissionais de saúde e marcar agendamentos de consultas.
 
-## Development server
+Este repositório é o **front-end**, feito em Angular. Ele conversa com uma API em Java com Spring Boot.
 
-To start a local development server, run:
+## Integrantes
 
-```bash
-ng serve
-```
+- Arthur Andrey
+- Gabriel Roberto
+- Ibson Gomes
+- Jean Phillip
+- João Victor Santino
+- Laiza Maria 
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Funcionalidades
 
-## Code scaffolding
+- **Dashboard:** números da clínica, atalhos e próximos agendamentos
+- **Pacientes:** lista com busca por nome ou CPF, detalhes, cadastro e edição
+- **Profissionais:** cartões com busca e filtro por especialidade, detalhes com horários livres, cadastro e edição
+- **Agendamentos:** lista com filtros (paciente, profissional e data), detalhes, cancelamento e assistente de novo agendamento em 4 etapas
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Tecnologias e versões
 
-```bash
-ng generate component component-name
-```
+| Tecnologia | Versão |
+|---|---|
+| Angular | 22.2 |
+| Angular CLI | 22.2 |
+| TypeScript | 6.0 |
+| RxJS | 7.8 |
+| Vitest (testes) | 5.1 |
+| Node.js | 22.22.3 ou mais nova (também 24.15+ ou 26+) |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Pré-requisitos
 
-```bash
-ng generate --help
-```
+- Node.js (versão LTS) e npm
+- Angular CLI: `npm install -g @angular/cli`
+- VS Code com a extensão Angular Language Service (recomendado)
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Como rodar
 
 ```bash
-ng e2e
+npm install     # só na primeira vez
+npm start       # abre em http://localhost:4200
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Testes: `npm test`
 
-## Additional Resources
+## Estrutura
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```
+src/
+  environments/environments.ts  -> liga/desliga os dados de teste e guarda o endereço da API
+  styles.css                    -> estilos do protótipo do Figma (valem para o sistema todo)
+  app/
+    app.html / app.ts           -> moldura: menu lateral, barra do topo e aviso de sucesso
+    app.routes.ts               -> rotas (qual tela abre em cada endereço)
+    models/                     -> formato dos dados (Paciente, Profissional, Agendamento)
+    services/                   -> conversa com a API (ou usa os dados de teste)
+    dados-de-teste.ts           -> dados de exemplo usados sem o back-end
+    utils/agenda.ts             -> regras de datas e horários livres
+    components/                 -> peças reutilizáveis (ícone, etiqueta de status, painel lateral)
+    pipes/                      -> formatadores (CPF e iniciais do nome)
+    pages/                      -> as telas
+```
+
+## Comunicação com o back-end
+
+O front chama a API pelo `HttpClient` do Angular. A configuração fica em `src/environments/environments.ts`:
+
+```ts
+usarDadosDeTeste: true,                // mude para false quando a API estiver rodando
+apiUrl: 'http://localhost:8080/api',
+```
+
+Endpoints usados:
+
+| Recurso | Métodos | Endpoints |
+|---|---|---|
+| Pacientes | GET, GET por id, POST, PUT | `/api/pacientes`, `/api/pacientes/{id}` |
+| Profissionais | GET, GET por id, POST, PUT | `/api/profissionais`, `/api/profissionais/{id}` |
+| Agendamentos | GET, POST, PUT | `/api/agendamentos`, `/api/agendamentos/{id}`
+O cancelamento de um agendamento é um `PUT /api/agendamentos/{id}` com `"status": "CANCELADO"`.
+
