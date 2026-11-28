@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ProfissionalForm } from './profissional-form';
 
 describe('ProfissionalForm', () => {
@@ -8,6 +9,7 @@ describe('ProfissionalForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProfissionalForm],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProfissionalForm);

@@ -1,1 +1,89 @@
-<p>profissional-form works!</p>
+<div class="page">
+  <a class="back-link" routerLink="/profissionais">&larr; Voltar para profissionais</a>
+  <div class="page-heading">
+    <div>
+      <h1>{{ idEmEdicao() === null ? 'Novo profissional' : 'Editar profissional' }}</h1>
+      <p>
+        {{
+          idEmEdicao() === null
+            ? 'Cadastre um profissional e sua especialidade.'
+            : 'Atualize os dados do profissional selecionado.'
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="form-card"><p class="loading-state">Carregando dados do profissional...</p></div>
+  } @else {
+    <form class="form-card" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <div class="drawer-form">
+        @if (erro()) {
+          <div class="form-alert">{{ erro() }}</div>
+        } @else if (tentouSalvar() && formulario.invalid) {
+          <div class="form-alert">Preencha todos os campos obrigatórios.</div>
+        }
+
+        <label class="field">
+          <span>Nome completo <b>*</b></span>
+          <input formControlName="nome" placeholder="Ex.: Dra. Maria da Silva" />
+          @if (campoInvalido('nome')) {
+            <small class="field-error">Informe o nome (mínimo de 3 letras).</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Especialidade <b>*</b></span>
+          <select formControlName="especialidade">
+            <option value="">Selecione uma especialidade</option>
+            @for (item of especialidades; track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+          @if (campoInvalido('especialidade')) {
+            <small class="field-error">Selecione uma especialidade.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Registro profissional <b>*</b></span>
+          <input formControlName="registro" placeholder="Ex.: CRM-PE 00000" />
+          @if (campoInvalido('registro')) {
+            <small class="field-error">Informe o registro profissional.</small>
+          }
+        </label>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Telefone <b>*</b></span>
+            <input type="tel" formControlName="telefone" placeholder="(00) 00000-0000" />
+            @if (campoInvalido('telefone')) {
+              <small class="field-error">Informe um telefone.</small>
+            }
+          </label>
+          <label class="field">
+            <span>E-mail <b>*</b></span>
+            <input type="email" formControlName="email" placeholder="profissional@clinica.com" />
+            @if (campoInvalido('email')) {
+              <small class="field-error">Informe um e-mail válido.</small>
+            }
+          </label>
+        </div>
+
+        <!-- Caixa de marcar: ligada a um campo true/false -->
+        <label class="field-check">
+          <input type="checkbox" formControlName="ativo" />
+          Profissional ativo (disponível para novos agendamentos)
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <a class="secondary-btn" routerLink="/profissionais">Cancelar</a>
+        <button class="primary-btn" type="submit" [disabled]="salvando()">
+          <app-icone nome="check" />
+          {{ idEmEdicao() === null ? 'Salvar profissional' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,1 +1,157 @@
-<p>profissional-lista works!</p>
+<div class="page">
+  <div class="page-heading">
+    <div>
+      <h1>Profissionais</h1>
+      <p>Consulte a equipe, especialidades e horários disponíveis.</p>
+    </div>
+    <a class="primary-btn" routerLink="/profissionais/novo">
+      <app-icone nome="plus" />
+      Novo profissional
+    </a>
+  </div>
+
+  <section class="panel list-panel">
+    <div class="toolbar">
+      <div class="filters">
+        <div class="search-box">
+          <app-icone nome="search" />
+          <input
+            aria-label="Pesquisar profissional"
+            placeholder="Pesquisar por nome..."
+            [value]="busca()"
+            (input)="atualizarBusca($event)"
+          />
+        </div>
+        <select
+          aria-label="Filtrar por especialidade"
+          [value]="especialidade()"
+          (change)="atualizarEspecialidade($event)"
+        >
+          <option value="">Todas as especialidades</option>
+          @for (item of especialidades; track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+      </div>
+      <span class="result-count">{{ filtrados().length }} profissionais</span>
+    </div>
+
+    @if (carregando()) {
+      <p class="loading-state">Carregando profissionais...</p>
+    } @else if (erro()) {
+      <div class="empty-state">
+        <strong>Algo deu errado</strong>
+        <p>{{ erro() }}</p>
+      </div>
+    } @else if (filtrados().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icone nome="search" [tamanho]="22" /></div>
+        <strong>Nenhum resultado encontrado</strong>
+        <p>Ajuste a busca ou selecione outra especialidade.</p>
+      </div>
+    } @else {
+      <div class="professional-grid">
+        @for (profissional of filtrados(); track profissional.id) {
+          <article class="professional-card">
+            <div class="pro-top">
+              <span class="pro-avatar">{{ profissional.nome | iniciais }}</span>
+              <app-status-badge [texto]="profissional.ativo ? 'Ativo' : 'Inativo'" />
+            </div>
+            <h3>{{ profissional.nome }}</h3>
+            <p class="specialty">{{ profissional.especialidade }}</p>
+            <div class="pro-info">
+              <span><app-icone nome="file" [tamanho]="16" /> {{ profissional.registro }}</span>
+              <span><app-icone nome="phone" [tamanho]="16" /> {{ profissional.telefone }}</span>
+            </div>
+            <div class="availability-note">
+              <app-icone nome="clock" [tamanho]="16" />
+              @if (profissional.ativo) {
+                <span>
+                  <b>{{ totalHorariosLivres(profissional) }} horários</b> livres nos próximos dias
+                </span>
+              } @else {
+                <span>Indisponível para novos agendamentos</span>
+              }
+            </div>
+            <div class="card-actions">
+              <button type="button" (click)="selecionado.set(profissional)">
+                <app-icone nome="eye" [tamanho]="16" />
+                Ver detalhes
+              </button>
+              <a [routerLink]="['/profissionais', profissional.id, 'editar']">
+                <app-icone nome="edit" [tamanho]="16" />
+                Editar
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Painel de detalhes do profissional -->
+@if (selecionado(); as profissional) {
+  <app-painel-lateral
+    titulo="Detalhes do profissional"
+    subtitulo="Informações e disponibilidade para atendimento."
+    [largo]="true"
+    (fechar)="selecionado.set(null)"
+  >
+    <div class="details-body">
+      <div class="profile-hero">
+        <span>{{ profissional.nome | iniciais }}</span>
+        <div>
+          <h3>{{ profissional.nome }}</h3>
+          <p>{{ profissional.especialidade }}</p>
+          <app-status-badge [texto]="profissional.ativo ? 'Ativo' : 'Inativo'" />
+        </div>
+      </div>
+      <dl class="detail-list compact">
+        <div>
+          <dt>Registro profissional</dt>
+          <dd>{{ profissional.registro }}</dd>
+        </div>
+        <div>
+          <dt>Telefone</dt>
+          <dd>{{ profissional.telefone }}</dd>
+        </div>
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ profissional.email }}</dd>
+        </div>
+      </dl>
+
+      <div class="availability-block">
+        <h3>Próximos horários livres</h3>
+        @if (proximosHorarios().length > 0) {
+          <p>Horários sem agendamento nos próximos dias úteis.</p>
+          <div class="slot-grid">
+            @for (horario of proximosHorarios(); track horario.data + horario.hora) {
+              <span>
+                <app-icone nome="clock" [tamanho]="16" />
+                {{ horario.data | date: 'dd/MM' }} às {{ horario.hora }}
+              </span>
+            }
+          </div>
+        } @else {
+          <p>Nenhum horário livre (profissional inativo ou agenda cheia).</p>
+        }
+      </div>
+    </div>
+    <div class="drawer-actions">
+      <button class="secondary-btn" type="button" (click)="selecionado.set(null)">Fechar</button>
+      @if (profissional.ativo) {
+        <!-- queryParams manda o id do profissional para o assistente já vir com ele escolhido -->
+        <a
+          class="primary-btn"
+          routerLink="/agendamentos/novo"
+          [queryParams]="{ profissional: profissional.id }"
+        >
+          <app-icone nome="calendar" />
+          Novo agendamento
+        </a>
+      }
+    </div>
+  </app-painel-lateral>
+}
