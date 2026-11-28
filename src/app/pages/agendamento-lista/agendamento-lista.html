@@ -1,1 +1,171 @@
-<p>agendamento-lista works!</p>
+<div class="page">
+  <div class="page-heading">
+    <div>
+      <h1>Agendamentos</h1>
+      <p>Consulte, crie e acompanhe os agendamentos da unidade.</p>
+    </div>
+    <a class="primary-btn" routerLink="/agendamentos/novo">
+      <app-icone nome="plus" />
+      Novo agendamento
+    </a>
+  </div>
+
+  <section class="panel list-panel">
+    <div class="toolbar">
+      <div class="filters">
+        <div class="search-box">
+          <app-icone nome="search" />
+          <input
+            aria-label="Pesquisar agendamento"
+            placeholder="Pesquisar por paciente..."
+            [value]="busca()"
+            (input)="atualizarBusca($event)"
+          />
+        </div>
+        <select
+          aria-label="Filtrar por profissional"
+          [value]="profissionalFiltro()"
+          (change)="atualizarProfissional($event)"
+        >
+          <option value="">Todos os profissionais</option>
+          @for (profissional of profissionais(); track profissional.id) {
+            <option [value]="profissional.id">{{ profissional.nome }}</option>
+          }
+        </select>
+        <input
+          aria-label="Filtrar por data"
+          type="date"
+          [value]="dataFiltro()"
+          (change)="atualizarData($event)"
+        />
+      </div>
+      <span class="result-count">{{ filtrados().length }} agendamentos</span>
+    </div>
+
+    @if (carregando()) {
+      <p class="loading-state">Carregando agendamentos...</p>
+    } @else if (erro()) {
+      <div class="empty-state">
+        <strong>Algo deu errado</strong>
+        <p>{{ erro() }}</p>
+      </div>
+    } @else if (filtrados().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icone nome="search" [tamanho]="22" /></div>
+        <strong>Nenhum resultado encontrado</strong>
+        <p>Ajuste os filtros para consultar outros agendamentos.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Profissional</th>
+              <th>Especialidade</th>
+              <th>Data</th>
+              <th>Horário</th>
+              <th>Status</th>
+              <th class="actions-th">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (agendamento of filtrados(); track agendamento.id) {
+              <tr>
+                <td>
+                  <b>{{ agendamento.paciente.nome }}</b>
+                </td>
+                <td>{{ agendamento.profissional.nome }}</td>
+                <td>{{ agendamento.profissional.especialidade }}</td>
+                <td>{{ agendamento.data | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  <b>{{ agendamento.hora.slice(0, 5) }}</b>
+                </td>
+                <td><app-status-badge [texto]="nomesStatus[agendamento.status]" /></td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      title="Visualizar agendamento"
+                      (click)="abrirDetalhes(agendamento)"
+                    >
+                      <app-icone nome="eye" [tamanho]="17" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Painel de detalhes do agendamento -->
+@if (selecionado(); as agendamento) {
+  <app-painel-lateral
+    titulo="Detalhes do agendamento"
+    subtitulo="Confira as informações da consulta."
+    (fechar)="selecionado.set(null)"
+  >
+    <div class="details-body">
+      <div class="appointment-highlight">
+        <div><app-icone nome="calendar" [tamanho]="24" /></div>
+        <span>
+          <small>DATA E HORÁRIO</small>
+          <strong>
+            {{ agendamento.data | date: 'dd/MM/yyyy' }} às {{ agendamento.hora.slice(0, 5) }}
+          </strong>
+        </span>
+        <app-status-badge [texto]="nomesStatus[agendamento.status]" />
+      </div>
+      <dl class="detail-list">
+        <div>
+          <dt>Paciente</dt>
+          <dd>{{ agendamento.paciente.nome }}</dd>
+        </div>
+        <div>
+          <dt>Profissional</dt>
+          <dd>{{ agendamento.profissional.nome }}</dd>
+        </div>
+        <div>
+          <dt>Especialidade</dt>
+          <dd>{{ agendamento.profissional.especialidade }}</dd>
+        </div>
+      </dl>
+
+      <!-- Caixa de confirmação: aparece depois de clicar em "Cancelar agendamento" -->
+      @if (confirmandoCancelamento()) {
+        <div class="cancel-confirm">
+          <strong>Cancelar este agendamento?</strong>
+          <p>O status será alterado para cancelado e o horário será liberado.</p>
+          <div>
+            <button
+              class="secondary-btn"
+              type="button"
+              (click)="confirmandoCancelamento.set(false)"
+            >
+              Manter agendamento
+            </button>
+            <button class="danger-btn" type="button" (click)="cancelar(agendamento)">
+              Sim, cancelar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (!confirmandoCancelamento()) {
+      <div class="drawer-actions">
+        <button class="secondary-btn" type="button" (click)="selecionado.set(null)">Fechar</button>
+        @if (agendamento.status === 'AGENDADO') {
+          <button class="danger-text-btn" type="button" (click)="confirmandoCancelamento.set(true)">
+            <app-icone nome="trash" [tamanho]="17" />
+            Cancelar agendamento
+          </button>
+        }
+      </div>
+    }
+  </app-painel-lateral>
+}

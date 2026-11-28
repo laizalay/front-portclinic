@@ -1,1 +1,205 @@
-<p>agendamento-form works!</p>
+<div class="page">
+  <a class="back-link" routerLink="/agendamentos">&larr; Voltar para agendamentos</a>
+
+  <div class="wizard">
+    <!-- Cabeçalho com o título da etapa -->
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow">Novo agendamento</span>
+        <h2>{{ titulosEtapas[etapa() - 1] }}</h2>
+        <p>Etapa {{ etapa() }} de 4</p>
+      </div>
+      <a class="close-btn" routerLink="/agendamentos" aria-label="Fechar">
+        <app-icone nome="x" />
+      </a>
+    </div>
+
+    <!-- Bolinhas numeradas das etapas -->
+    <div class="stepper">
+      @for (nome of nomesEtapas; track nome; let i = $index) {
+        <div class="step" [class.active]="etapa() === i + 1" [class.done]="etapa() > i + 1">
+          <span>
+            @if (etapa() > i + 1) {
+              <app-icone nome="check" [tamanho]="14" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <small>{{ nome }}</small>
+        </div>
+      }
+    </div>
+
+    <div class="wizard-body">
+      @if (erro()) {
+        <div class="form-alert">{{ erro() }}</div>
+      }
+
+      @if (carregando()) {
+        <p class="loading-state">Carregando dados...</p>
+      } @else {
+        @switch (etapa()) {
+          <!-- ===== Etapa 1: paciente ===== -->
+          @case (1) {
+            <div class="search-box large">
+              <app-icone nome="search" />
+              <input
+                placeholder="Localizar paciente por nome..."
+                [value]="buscaPaciente()"
+                (input)="atualizarBusca($event)"
+              />
+            </div>
+            <div class="select-list">
+              @for (p of pacientesFiltrados(); track p.id) {
+                <button
+                  type="button"
+                  [class.selected]="pacienteId() === p.id"
+                  (click)="pacienteId.set(p.id ?? null)"
+                >
+                  <span class="mini-avatar">{{ p.nome | iniciais }}</span>
+                  <div>
+                    <strong>{{ p.nome }}</strong>
+                    <small>{{ p.cpf | cpf }} • {{ p.telefone }}</small>
+                  </div>
+                  <i>
+                    @if (pacienteId() === p.id) {
+                      <app-icone nome="check" [tamanho]="14" />
+                    }
+                  </i>
+                </button>
+              } @empty {
+                <p class="loading-state">Nenhum paciente encontrado.</p>
+              }
+            </div>
+          }
+
+          <!-- ===== Etapa 2: profissional ===== -->
+          @case (2) {
+            <label class="field">
+              <span>Escolha a especialidade</span>
+              <select [value]="especialidade()" (change)="escolherEspecialidade($event)">
+                <option value="">Selecione uma especialidade</option>
+                @for (item of especialidades; track item) {
+                  <option [value]="item">{{ item }}</option>
+                }
+              </select>
+            </label>
+            @if (especialidade()) {
+              <div class="select-list">
+                @for (p of profissionaisDaEspecialidade(); track p.id) {
+                  <button
+                    type="button"
+                    [class.selected]="profissionalId() === p.id"
+                    (click)="escolherProfissional(p.id)"
+                  >
+                    <span class="mini-avatar doctor-avatar">{{ p.nome | iniciais }}</span>
+                    <div>
+                      <strong>{{ p.nome }}</strong>
+                      <small>{{ p.registro }}</small>
+                    </div>
+                    <i>
+                      @if (profissionalId() === p.id) {
+                        <app-icone nome="check" [tamanho]="14" />
+                      }
+                    </i>
+                  </button>
+                } @empty {
+                  <p class="loading-state">Nenhum profissional ativo nesta especialidade.</p>
+                }
+              </div>
+            }
+          }
+
+          <!-- ===== Etapa 3: dia e horário ===== -->
+          @case (3) {
+            @if (profissional(); as pro) {
+              <div class="selected-summary">
+                <span class="mini-avatar doctor-avatar">{{ pro.nome | iniciais }}</span>
+                <div>
+                  <small>PROFISSIONAL SELECIONADO</small>
+                  <strong>{{ pro.nome }}</strong>
+                  <p>{{ pro.especialidade }}</p>
+                </div>
+              </div>
+            }
+            <p class="instruction">1. Escolha o dia:</p>
+            <div class="day-grid">
+              @for (d of dias; track d) {
+                <button type="button" [class.selected]="dia() === d" (click)="escolherDia(d)">
+                  <span>{{ d | date: 'EEE' }}</span>
+                  <strong>{{ d | date: 'dd/MM' }}</strong>
+                </button>
+              }
+            </div>
+            <p class="instruction">2. Escolha um horário livre:</p>
+            <div class="slot-grid">
+              @for (h of horariosDoDia(); track h) {
+                <button type="button" [class.selected]="hora() === h" (click)="hora.set(h)">
+                  <app-icone nome="clock" [tamanho]="17" />
+                  {{ h }}
+                </button>
+              } @empty {
+                <p class="loading-state">Nenhum horário livre neste dia. Escolha outro dia.</p>
+              }
+            </div>
+            <div class="occupied-note"><span></span>Somente horários disponíveis são exibidos.</div>
+          }
+
+          <!-- ===== Etapa 4: confirmação ===== -->
+          @case (4) {
+            <div class="confirmation">
+              <div class="confirmation-icon"><app-icone nome="calendar" [tamanho]="28" /></div>
+              <h3>Revise os dados da consulta</h3>
+              <p>Confira as informações antes de confirmar o agendamento.</p>
+              <dl>
+                <div>
+                  <dt>Paciente</dt>
+                  <dd>{{ paciente()?.nome }}</dd>
+                </div>
+                <div>
+                  <dt>Profissional</dt>
+                  <dd>{{ profissional()?.nome }}</dd>
+                </div>
+                <div>
+                  <dt>Especialidade</dt>
+                  <dd>{{ profissional()?.especialidade }}</dd>
+                </div>
+                <div>
+                  <dt>Data</dt>
+                  <dd>{{ dia() | date: "EEEE, dd 'de' MMMM 'de' yyyy" }}</dd>
+                </div>
+                <div>
+                  <dt>Horário</dt>
+                  <dd>{{ hora() }}</dd>
+                </div>
+              </dl>
+            </div>
+          }
+        }
+      }
+    </div>
+
+    <!-- Botões de baixo -->
+    <div class="wizard-actions">
+      <button class="secondary-btn" type="button" (click)="voltar()">
+        {{ etapa() === 1 ? 'Cancelar' : 'Voltar' }}
+      </button>
+      @if (etapa() < 4) {
+        <button class="primary-btn" type="button" [disabled]="!podeContinuar()" (click)="avancar()">
+          Continuar
+          <app-icone nome="chevron" />
+        </button>
+      } @else {
+        <button
+          class="primary-btn confirm-btn"
+          type="button"
+          [disabled]="salvando()"
+          (click)="confirmar()"
+        >
+          <app-icone nome="check" />
+          Confirmar agendamento
+        </button>
+      }
+    </div>
+  </div>
+</div>

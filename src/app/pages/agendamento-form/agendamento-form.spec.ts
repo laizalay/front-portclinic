@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AgendamentoForm } from './agendamento-form';
 
 describe('AgendamentoForm', () => {
@@ -8,6 +9,7 @@ describe('AgendamentoForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AgendamentoForm],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AgendamentoForm);
@@ -17,5 +19,17 @@ describe('AgendamentoForm', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('deve começar na etapa 1 com o botão Continuar desligado', async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(tela.querySelector('.wizard h2')?.textContent).toContain('Selecionar paciente');
+    const continuar = Array.from(
+      tela.querySelectorAll<HTMLButtonElement>('.wizard-actions button'),
+    ).find((b) => b.textContent?.includes('Continuar'));
+    expect(continuar?.disabled).toBe(true);
   });
 });
