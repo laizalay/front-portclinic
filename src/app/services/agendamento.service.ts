@@ -1,4 +1,62 @@
-import { Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
+import { Observable, delay, of, throwError } from 'rxjs';
+import { environment } from '../../environments/environments';
+import { Agendamento } from '../models/agendamento';
 
+// Ponte entre as telas e os dados de agendamentos.
 @Service()
-export class AgendamentoService {}
+export class AgendamentoService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/agendamentos`;
+
+  private agendamentosDeTeste: Agendamento[] = AGENDAMENTOS_TESTE.map((a) => ({ ...a }));
+  private proximoId = AGENDAMENTOS_TESTE.length + 1;
+  private readonly esperaSimulada = 300;
+
+  // GET /api/agendamentos
+  listar(): Observable<Agendamento[]> {
+    if (environment.usarDadosDeTeste) {
+      return of([...this.agendamentosDeTeste]).pipe(delay(this.esperaSimulada));
+    }
+    return this.http.get<Agendamento[]>(this.url);
+  }
+
+  // POST /api/agendamentos
+  cadastrar(agendamento: Agendamento): Observable<Agendamento> {
+    if (environment.usarDadosDeTeste) {
+      // Regra: o mesmo profissional não pode ter dois agendamentos no mesmo dia e hora
+      const ocupado = this.agendamentosDeTeste.some(
+        (a) =>
+          a.profissional.id === agendamento.profissional.id &&
+          a.data === agendamento.data &&
+          a.hora === agendamento.hora &&
+          a.status !== 'CANCELADO',
+      );
+      if (ocupado) {
+        return throwError(() => new Error('Este horário já está ocupado.'));
+      }
+      const novo: Agendamento = { ...agendamento, id: this.proximoId++ };
+      this.agendamentosDeTeste = [novo, ...this.agendamentosDeTeste];
+      return of(novo).pipe(delay(this.esperaSimulada));
+    }
+    return this.http.post<Agendamento>(this.url, agendamento);
+  }
+
+  // PUT /api/agendamentos/{id}
+  atualizar(id: number, agendamento: Agendamento): Observable<Agendamento> {
+    if (environment.usarDadosDeTeste) {
+      const atualizado: Agendamento = { ...agendamento, id };
+      this.agendamentosDeTeste = this.agendamentosDeTeste.map((a) =>
+        a.id === id ? atualizado : a,
+      );
+      return of(atualizado).pipe(delay(this.esperaSimulada));
+    }
+    return this.http.put<Agendamento>(`${this.url}/${id}`, agendamento);
+  }
+
+  // Cancelar = atualizar o mesmo agendamento mudando só o status
+  cancelar(agendamento: Agendamento): Observable<Agendamento> {
+    return this.atualizar(agendamento.id!, { ...agendamento, status: 'CANCELADO' });
+  }
+}

@@ -1,15 +1,35 @@
 import { TestBed } from '@angular/core/testing';
-import { ProfissionalService } from './profissional.service';
+import { firstValueFrom } from 'rxjs';
+import { PacienteService } from './paciente.service';
 
-describe('ProfissionalService', () => {
-  let service: ProfissionalService;
+describe('PacienteService', () => {
+  let service: PacienteService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(ProfissionalService);
+    service = TestBed.inject(PacienteService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('deve listar os 5 pacientes de teste', async () => {
+    const lista = await firstValueFrom(service.listar());
+    expect(lista.length).toBe(5);
+  });
+
+  it('deve cadastrar um paciente e gerar um id', async () => {
+    const novo = await firstValueFrom(
+      service.cadastrar({
+        nome: 'Paciente Teste',
+        cpf: '11122233344',
+        dataNascimento: '2000-01-01',
+        telefone: '(81) 90000-0000',
+        email: 'teste@exemplo.com',
+        endereco: 'Rua Teste, 1, Recife, PE',
+      }),
+    );
+    expect(novo.id).toBe(6);
   });
 });
