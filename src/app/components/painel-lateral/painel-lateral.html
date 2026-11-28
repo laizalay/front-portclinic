@@ -1,0 +1,19 @@
+<div class="modal-layer">
+  <!-- Clicar no fundo escuro também fecha -->
+  <button class="modal-backdrop" type="button" aria-label="Fechar" (click)="fechar.emit()"></button>
+
+  <aside class="drawer" [class.wide]="largo()" role="dialog" [attr.aria-label]="titulo()">
+    <div class="drawer-head">
+      <div>
+        <h2>{{ titulo() }}</h2>
+        <p>{{ subtitulo() }}</p>
+      </div>
+      <button class="close-btn" type="button" aria-label="Fechar" (click)="fechar.emit()">
+        <app-icone nome="x" />
+      </button>
+    </div>
+
+    <!-- Aqui entra o conteúdo que cada tela coloca dentro do painel -->
+    <ng-content />
+  </aside>
+</div>

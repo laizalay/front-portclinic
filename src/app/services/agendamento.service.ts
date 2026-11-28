@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable, delay, of, throwError } from 'rxjs';
 import { environment } from '../../environments/environments';
+import { AGENDAMENTOS_TESTE } from '../dados-de-teste';
 import { Agendamento } from '../models/agendamento';
 
 // Ponte entre as telas e os dados de agendamentos.
