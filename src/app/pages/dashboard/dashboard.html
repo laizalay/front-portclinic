@@ -1,1 +1,123 @@
-<p>dashboard works!</p>
+<div class="page">
+  <div class="page-heading">
+    <div>
+      <!-- O pipe date com o idioma pt-BR escreve "segunda-feira, 23 de novembro" -->
+      <span class="eyebrow">{{ hoje | date: "EEEE, d 'de' MMMM" }}</span>
+      <h1>Painel de Controle</h1>
+      <p>Visão geral da unidade e atividades de hoje.</p>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <div class="form-alert">{{ erro() }}</div>
+  }
+
+  <!-- Cartões de números -->
+  <section class="stats-grid">
+    @for (cartao of cartoes(); track cartao.rotulo) {
+      <a class="stat-card" [routerLink]="cartao.link">
+        <div [class]="'stat-icon ' + cartao.cor">
+          <app-icone [nome]="cartao.icone" [tamanho]="22" />
+        </div>
+        <span>{{ cartao.rotulo }}</span>
+        <strong>{{ carregando() ? '...' : cartao.valor }}</strong>
+        <small [class.attention]="cartao.cor === 'amber'">{{ cartao.nota }}</small>
+      </a>
+    }
+  </section>
+
+  <!-- Atalhos -->
+  <section class="quick-section">
+    <div class="section-title">
+      <h2>Acesso rápido</h2>
+      <p>Inicie as operações mais frequentes.</p>
+    </div>
+    <div class="quick-grid">
+      <a routerLink="/pacientes/novo">
+        <span class="quick-icon"><app-icone nome="users" /></span>
+        <div>
+          <strong>Cadastrar paciente</strong>
+          <small>Adicionar novo cadastro</small>
+        </div>
+        <app-icone nome="chevron" />
+      </a>
+      <a routerLink="/profissionais/novo">
+        <span class="quick-icon purple"><app-icone nome="doctor" /></span>
+        <div>
+          <strong>Cadastrar profissional</strong>
+          <small>Adicionar à equipe médica</small>
+        </div>
+        <app-icone nome="chevron" />
+      </a>
+      <a routerLink="/agendamentos/novo">
+        <span class="quick-icon green"><app-icone nome="calendar" /></span>
+        <div>
+          <strong>Novo agendamento</strong>
+          <small>Agendar uma consulta</small>
+        </div>
+        <app-icone nome="chevron" />
+      </a>
+    </div>
+  </section>
+
+  <!-- Próximos agendamentos -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Próximos agendamentos</h2>
+        <p>Consultas marcadas a partir de hoje.</p>
+      </div>
+      <a class="text-button" routerLink="/agendamentos">
+        Ver todos
+        <app-icone nome="chevron" [tamanho]="16" />
+      </a>
+    </div>
+
+    @if (carregando()) {
+      <p class="loading-state">Carregando agendamentos...</p>
+    } @else if (proximos().length === 0) {
+      <div class="empty-state">
+        <strong>Nenhum agendamento futuro</strong>
+        <p>Use o atalho "Novo agendamento" para marcar uma consulta.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Profissional</th>
+              <th>Especialidade</th>
+              <th>Data e horário</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of proximos(); track a.id) {
+              <tr>
+                <td>
+                  <b>{{ a.paciente.nome }}</b>
+                </td>
+                <td>{{ a.profissional.nome }}</td>
+                <td>{{ a.profissional.especialidade }}</td>
+                <td>
+                  <div class="date-cell">
+                    <span>
+                      <app-icone nome="calendar" [tamanho]="15" />
+                      {{ a.data | date: 'dd/MM/yyyy' }}
+                    </span>
+                    <span>
+                      <app-icone nome="clock" [tamanho]="15" />
+                      {{ a.hora.slice(0, 5) }}
+                    </span>
+                  </div>
+                </td>
+                <td><app-status-badge [texto]="nomesStatus[a.status]" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
@@ -8,6 +9,7 @@ describe('Dashboard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Dashboard],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Dashboard);
@@ -17,5 +19,10 @@ describe('Dashboard', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('deve mostrar 4 cartões de números', () => {
+    const cartoes = (fixture.nativeElement as HTMLElement).querySelectorAll('.stat-card');
+    expect(cartoes.length).toBe(4);
   });
 });
