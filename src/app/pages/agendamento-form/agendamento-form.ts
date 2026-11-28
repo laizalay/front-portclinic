@@ -1,13 +1,12 @@
 import { DatePipe } from '@angular/common'
-import { Icone } from '../../components/icone/icone';;
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-imimports: [Icone]Join } from 'rxjs';
 import { Icone } from '../../components/icone/icone';
 import { Agendamento } from '../../models/agendamento';
 import { Paciente } from '../../models/paciente';
 import { ESPECIALIDADES, Profissional } from '../../models/profissional';
 import { CpfPipe } from '../../pipes/cpf-pipe';
+import { forkJoin } from 'rxjs';
 import { IniciaisPipe } from '../../pipes/iniciais-pipe';
 import { AgendamentoService } from '../../services/agendamento.service';
 import { NotificacaoService } from '../../services/notificacao.service';

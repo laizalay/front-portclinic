@@ -1,8 +1,6 @@
-import { DatePipe } from '@angular/common'
-import { Icone } from '../../components/icone/icone';;
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-imimports: [Icone]Join } from 'rxjs';
 import { Icone } from '../../components/icone/icone';
 import { PainelLateral } from '../../components/painel-lateral/painel-lateral';
 import { StatusBadge } from '../../components/status-badge/status-badge';
@@ -11,6 +9,7 @@ import { Profissional } from '../../models/profissional';
 import { AgendamentoService } from '../../services/agendamento.service';
 import { NotificacaoService } from '../../services/notificacao.service';
 import { ProfissionalService } from '../../services/profissional.service';
+import { forkJoin } from 'rxjs';
 
 // Tela "Agendamentos": tabela com filtros, detalhes e cancelamento.
 @Component({
