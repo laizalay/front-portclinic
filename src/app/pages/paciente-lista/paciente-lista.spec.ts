@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PacienteLista } from './paciente-lista';
+import { environment } from '../../../environments/environments';
 
 describe('PacienteLista', () => {
   let component: PacienteLista;
   let fixture: ComponentFixture<PacienteLista>;
 
   beforeEach(async () => {
+    // Estes testes usam os dados de teste, mesmo quando o sistema estiver ligado ao back
+    environment.usarDadosDeTeste = true;
     await TestBed.configureTestingModule({
       imports: [PacienteLista],
       providers: [provideRouter([])],

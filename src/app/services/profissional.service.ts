@@ -9,13 +9,13 @@ import { Profissional } from '../models/profissional';
 @Service()
 export class ProfissionalService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/profissionais`;
+  private readonly url = `${environment.apiUrl}/profissional`;
 
   private profissionaisDeTeste: Profissional[] = PROFISSIONAIS_TESTE.map((p) => ({ ...p }));
   private proximoId = PROFISSIONAIS_TESTE.length + 1;
   private readonly esperaSimulada = 300;
 
-  // GET /api/profissionais
+  // GET /profissional
   listar(): Observable<Profissional[]> {
     if (environment.usarDadosDeTeste) {
       return of([...this.profissionaisDeTeste]).pipe(delay(this.esperaSimulada));
@@ -23,7 +23,7 @@ export class ProfissionalService {
     return this.http.get<Profissional[]>(this.url);
   }
 
-  // GET /api/profissionais/{id}
+  // GET /profissional/{id}
   buscarPorId(id: number): Observable<Profissional> {
     if (environment.usarDadosDeTeste) {
       const encontrado = this.profissionaisDeTeste.find((p) => p.id === id);
@@ -35,7 +35,7 @@ export class ProfissionalService {
     return this.http.get<Profissional>(`${this.url}/${id}`);
   }
 
-  // POST /api/profissionais
+  // POST /profissional
   cadastrar(profissional: Profissional): Observable<Profissional> {
     if (environment.usarDadosDeTeste) {
       const novo: Profissional = { ...profissional, id: this.proximoId++ };
@@ -45,7 +45,7 @@ export class ProfissionalService {
     return this.http.post<Profissional>(this.url, profissional);
   }
 
-  // PUT /api/profissionais/{id}
+  // PUT /profissional/{id}
   atualizar(id: number, profissional: Profissional): Observable<Profissional> {
     if (environment.usarDadosDeTeste) {
       const atualizado: Profissional = { ...profissional, id };

@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { PacienteService } from './paciente.service';
+import { environment } from '../../environments/environments';
 
 describe('PacienteService', () => {
   let service: PacienteService;
 
   beforeEach(() => {
+    // Estes testes usam os dados de teste, mesmo quando o sistema estiver ligado ao back
+    environment.usarDadosDeTeste = true;
     TestBed.configureTestingModule({});
     service = TestBed.inject(PacienteService);
   });
@@ -33,3 +36,4 @@ describe('PacienteService', () => {
     expect(novo.id).toBe(6);
   });
 });
+

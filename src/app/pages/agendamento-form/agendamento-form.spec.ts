@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AgendamentoForm } from './agendamento-form';
+import { environment } from '../../../environments/environments';
 
 describe('AgendamentoForm', () => {
   let component: AgendamentoForm;
   let fixture: ComponentFixture<AgendamentoForm>;
 
   beforeEach(async () => {
+    // Estes testes usam os dados de teste, mesmo quando o sistema estiver ligado ao back
+    environment.usarDadosDeTeste = true;
     await TestBed.configureTestingModule({
       imports: [AgendamentoForm],
       providers: [provideRouter([])],
