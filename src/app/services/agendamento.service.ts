@@ -15,7 +15,7 @@ export class AgendamentoService {
   private proximoId = AGENDAMENTOS_TESTE.length + 1;
   private readonly esperaSimulada = 300;
 
-  // GET /api/agendamentos
+  // GET /agendamentos
   listar(): Observable<Agendamento[]> {
     if (environment.usarDadosDeTeste) {
       return of([...this.agendamentosDeTeste]).pipe(delay(this.esperaSimulada));
@@ -23,7 +23,7 @@ export class AgendamentoService {
     return this.http.get<Agendamento[]>(this.url);
   }
 
-  // POST /api/agendamentos
+  // POST /agendamentos
   cadastrar(agendamento: Agendamento): Observable<Agendamento> {
     if (environment.usarDadosDeTeste) {
       // Regra: o mesmo profissional não pode ter dois agendamentos no mesmo dia e hora
@@ -44,7 +44,7 @@ export class AgendamentoService {
     return this.http.post<Agendamento>(this.url, agendamento);
   }
 
-  // PUT /api/agendamentos/{id}
+  // PUT /agendamentos/{id}
   atualizar(id: number, agendamento: Agendamento): Observable<Agendamento> {
     if (environment.usarDadosDeTeste) {
       const atualizado: Agendamento = { ...agendamento, id };
@@ -56,8 +56,12 @@ export class AgendamentoService {
     return this.http.put<Agendamento>(`${this.url}/${id}`, agendamento);
   }
 
-  // Cancelar = atualizar o mesmo agendamento mudando só o status
+  // PUT /agendamentos/{id}/cancelar
+  // O back muda o status para CANCELADO e devolve o agendamento atualizado.
   cancelar(agendamento: Agendamento): Observable<Agendamento> {
-    return this.atualizar(agendamento.id!, { ...agendamento, status: 'CANCELADO' });
+    if (environment.usarDadosDeTeste) {
+      return this.atualizar(agendamento.id!, { ...agendamento, status: 'CANCELADO' });
+    }
+    return this.http.put<Agendamento>(`${this.url}/${agendamento.id}/cancelar`, {});
   }
 }
